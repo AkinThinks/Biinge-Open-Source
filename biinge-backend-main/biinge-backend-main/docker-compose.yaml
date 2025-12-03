@@ -1,0 +1,54 @@
+version: '3.8'
+services:
+  postgres:
+    container_name: postgres_container
+    image: postgres:14-alpine
+    environment:
+      - POSTGRES_DB=biinge
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+      - PGDATA=/data/postgres
+    volumes:
+      - postgres:/data/postgres
+    ports:
+      - '5432:5432'
+    networks:
+      - thinknodes
+    restart: unless-stopped
+
+  pgadmin:
+    container_name: pgadmin_container
+    image: dpage/pgadmin4
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@admin.com
+      - PGADMIN_DEFAULT_PASSWORD=admin
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    ports:
+      - '8080:80'
+    networks:
+      - thinknodes
+    restart: unless-stopped
+
+  cache:
+    container_name: redis_container
+    image: redis:7.2-alpine
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    volumes:
+      - cache:/data
+    networks:
+      - thinknodes
+    environment:
+      - REDIS_PORT=6379
+      - REDIS_DATABASES=2
+
+networks:
+  thinknodes:
+    driver: bridge
+
+volumes:
+  postgres:
+  pgadmin_data:
+  cache:

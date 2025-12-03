@@ -1,0 +1,1 @@
+export const ROOT_DATA_KEY = '__r';

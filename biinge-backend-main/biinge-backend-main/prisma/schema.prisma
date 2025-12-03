@@ -1,0 +1,146 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String                  @id @default(cuid())
+  email               String                  @unique
+  name                String?
+  lastLogin           DateTime?
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+  profile             Profile?
+  youtubeSubscription YoutubeSubscription?
+  styleGuide          StyleGuide?
+  newsletters         Newsletter[]
+  subscribers         NewsletterSubscribers[]
+  LandingPage         LandingPage[]
+  SubscribersSegment  SubscriberSegment[]
+
+  @@map("users")
+}
+
+model TempAuth {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  passcode  String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([email])
+  @@map("temp_auth")
+}
+
+model Profile {
+  id                 String  @id @default(cuid())
+  username           String?
+  brandName          String? @map("brand_name")
+  userId             String  @unique @map("user_id")
+  user               User    @relation(references: [id], fields: [userId], onDelete: Cascade)
+  channelName        String  @map("channel_name")
+  channelId          String? @map("channel_id")
+  bannerImage        String? @map("banner_image")
+  thumbnail          String?
+  bannerAnalysis     String? @map("banner_analysis")
+  thumbnailAnalysis  String? @map("thumbnail_analysis")
+  country            String?
+  channelDescription String? @map("channel_description")
+
+  @@index([id])
+  @@map("profile")
+}
+
+model StyleGuide {
+  id                 String  @id @default(cuid())
+  userId             String  @unique @map("user_id")
+  user               User    @relation(references: [id], fields: [userId], onDelete: Cascade)
+  channelName        String  @map("channel_name")
+  channelDescription String? @map("channel_description")
+  style              String
+
+  @@index([userId])
+  @@map("style_guide")
+}
+
+model Newsletter {
+  id        String   @id @default(cuid())
+  title     String?
+  content   String?
+  isSent    Boolean  @default(false) @map("is_sent")
+  videoId   String?  @map("video_id")
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("newsletters")
+}
+
+model YoutubeSubscription {
+  id        String   @id @default(cuid())
+  userId    String   @unique @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channelId String   @unique @map("channel_id")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([channelId])
+  @@map("youtube_subscriptions")
+}
+
+model NewsletterSubscribers {
+  id        String             @id @default(cuid())
+  email     String
+  userId    String             @map("user_id")
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  segmentId String?            @map("segment_id")
+  segment   SubscriberSegment? @relation(fields: [segmentId], references: [id], onDelete: Cascade)
+  createdAt DateTime           @default(now()) @map("created_at")
+  updatedAt DateTime           @updatedAt @map("updated_at")
+
+  @@index([email])
+  @@map("newsletter_subscribers")
+}
+
+model LandingPage {
+  id              String   @id @default(cuid())
+  userId          String   @map("user_id")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pageHeader      String?  @map("page_header")
+  pageDescription String?  @map("page_description")
+  fileName        String?  @map("file_name")
+  fileDescription String?  @map("file_description")
+  fileUrl         String?  @map("file_url")
+  brandColor      String?  @map("brand_color")
+  textColor       String?  @map("text_color")
+  useBranding     Boolean  @default(true) @map("use_branding")
+  bannerImage     String?  @map("banner_image")
+  profileImage    String?  @map("profile_image")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("landing_pages")
+}
+
+model SubscriberSegment {
+  id                 String                  @id @default(cuid())
+  userId             String                  @map("user_id")
+  user               User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  segmentName        String                  @map("segment_name")
+  segmentDescription String?                 @map("segment_description")
+  createdAt          DateTime                @default(now()) @map("created_at")
+  updatedAt          DateTime                @updatedAt @map("updated_at")
+  subscribers        NewsletterSubscribers[]
+
+  @@map("subscriber_segments")
+}
